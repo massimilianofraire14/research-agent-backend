@@ -10,5 +10,5 @@ func NewRouter() http.Handler {
 	mux.HandleFunc("/api/research", researchHandler)
 	mux.HandleFunc("/api/sources", sourceHandler)
 
-	return mux
+	return corsMiddleware(mux)
 }
