@@ -10,7 +10,7 @@ func TestCreateChunksStoresDocumentAssociation(t *testing.T) {
 		{1.0, 0.0},
 		{0.0, 1.0},
 	}
-	chunks := store.CreateChunks(document.ID, contents, embeddings)
+	chunks := store.CreateChunks(document.ID, document.Name, contents, embeddings)
 
 	if len(chunks) != len(contents) {
 		t.Fatalf("Expected %d chunks, got %d", len(contents), len(chunks))
@@ -21,9 +21,14 @@ func TestCreateChunksStoresDocumentAssociation(t *testing.T) {
 			t.Errorf("Expected chunk to be associated with document ID %s, got %s", document.ID, chunk.DocumentID)
 		}
 
+		if chunk.FileName != document.Name {
+			t.Errorf("Expected chunk to have file name %s, got %s", document.Name, chunk.FileName)
+		}
+
 		if len(chunk.Embedding) == 0 {
 			t.Errorf("Expected chunk embedding to be stored")
 		}
+
 	}
 }
 
@@ -41,6 +46,7 @@ func TestListChunksReturnsStoredChunks(t *testing.T) {
 
 	store.CreateChunks(
 		document.ID,
+		document.Name,
 		[]string{"chunk1", "chunk2"},
 		embeddings,
 	)

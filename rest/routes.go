@@ -11,7 +11,7 @@ import (
 func NewRouter(store *sources.Store, embedder embeddings.Embedder) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/api/research", researchHandler)
+	mux.HandleFunc("/api/research", researchHandler(store, embedder))
 	mux.HandleFunc("/api/sources", sourceHandler(store, embedder))
 
 	return corsMiddleware(mux)

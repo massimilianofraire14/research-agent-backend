@@ -101,7 +101,7 @@ func sourceHandler(store *sources.Store, embedder embeddings.Embedder) http.Hand
 				return
 			}
 
-			store.CreateChunks(document.ID, chunks, chunkEmbeddings)
+			store.CreateChunks(document.ID, document.Name, chunks, chunkEmbeddings)
 
 			uploaded = append(uploaded, uploadedFile{
 				Name: fileHeader.Filename,

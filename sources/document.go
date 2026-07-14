@@ -10,6 +10,7 @@ type Document struct {
 type Chunk struct {
 	ID         string
 	DocumentID string
+	FileName   string
 	Content    string
 	Embedding  []float64
 }

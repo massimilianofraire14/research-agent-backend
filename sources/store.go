@@ -54,7 +54,7 @@ func (store *Store) List() []Document {
 }
 
 // CreateChunks stores text chunks associated with a document.
-func (store *Store) CreateChunks(documentID string, contents []string, embeddings [][]float64) []Chunk {
+func (store *Store) CreateChunks(documentID string, fileName string, contents []string, embeddings [][]float64) []Chunk {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 
@@ -68,6 +68,7 @@ func (store *Store) CreateChunks(documentID string, contents []string, embedding
 		chunk := Chunk{
 			ID:         strconv.Itoa(store.nextChunkID),
 			DocumentID: documentID,
+			FileName:   fileName,
 			Content:    content,
 			Embedding:  embeddings[i],
 		}
@@ -89,5 +90,17 @@ func (store *Store) ListChunks(documentID string) []Chunk {
 
 	result := make([]Chunk, len(store.chunks))
 	copy(result, store.chunks)
+	return result
+}
+
+// ListAllChunks returns a copy of all currently stored chunks.
+
+func (store *Store) ListAllChunks() []Chunk {
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+
+	result := make([]Chunk, len(store.chunks))
+	copy(result, store.chunks)
+
 	return result
 }
