@@ -6,3 +6,10 @@ type Document struct {
 	ContentType string
 	Content     string
 }
+
+type Chunk struct {
+	ID         string
+	DocumentID string
+	Content    string
+	Embedding  []float64
+}

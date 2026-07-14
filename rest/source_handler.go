@@ -9,6 +9,10 @@ import (
 	"research-agent-backend/sources"
 )
 
+const maxUploadMemory = 10 << 20 // 10 MB
+const defaultChunkSize = 200
+const defaultChunkOverlap = 40
+
 type uploadedFile struct {
 	Name string `json:"name"`
 	Size int64  `json:"size"`
@@ -18,8 +22,6 @@ type uploadedFile struct {
 type uploadResponse struct {
 	Uploaded []uploadedFile `json:"uploaded"`
 }
-
-const maxUploadMemory = 10 << 20 // 10 MB
 
 func isTextFile(fileHeader *multipart.FileHeader) bool {
 	contentType := fileHeader.Header.Get("Content-Type")
@@ -74,11 +76,24 @@ func sourceHandler(store *sources.Store) http.HandlerFunc {
 
 			contentType := fileHeader.Header.Get("Content-Type")
 
-			store.Create(
+			if strings.TrimSpace(string(content)) == "" {
+				writeJSONError(w, http.StatusBadRequest, "uploaded file is empty")
+				return
+			}
+
+			document := store.Create(
 				fileHeader.Filename,
 				contentType,
 				string(content),
 			)
+
+			chunks := sources.ChunkText(
+				document.Content,
+				defaultChunkSize,
+				defaultChunkOverlap,
+			)
+
+			store.CreateChunks(document.ID, chunks)
 
 			uploaded = append(uploaded, uploadedFile{
 				Name: fileHeader.Filename,
