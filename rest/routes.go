@@ -2,16 +2,17 @@ package rest
 
 import (
 	"net/http"
+	"research-agent-backend/embeddings"
 	"research-agent-backend/sources"
 )
 
 // NewRouter creates HTTP router and registers the API endpoints required by the frontend.
 
-func NewRouter(store *sources.Store) http.Handler {
+func NewRouter(store *sources.Store, embedder embeddings.Embedder) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/api/research", researchHandler)
-	mux.HandleFunc("/api/sources", sourceHandler(store))
+	mux.HandleFunc("/api/sources", sourceHandler(store, embedder))
 
 	return corsMiddleware(mux)
 }

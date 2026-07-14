@@ -6,7 +6,11 @@ func TestCreateChunksStoresDocumentAssociation(t *testing.T) {
 	store := NewStore()
 	document := store.Create("notes.txt", "text/plain", "one two three four five six seven eight")
 	contents := []string{"one two three four five", "four five six seven eight"}
-	chunks := store.CreateChunks(document.ID, contents)
+	embeddings := [][]float64{
+		{1.0, 0.0},
+		{0.0, 1.0},
+	}
+	chunks := store.CreateChunks(document.ID, contents, embeddings)
 
 	if len(chunks) != len(contents) {
 		t.Fatalf("Expected %d chunks, got %d", len(contents), len(chunks))
@@ -15,6 +19,10 @@ func TestCreateChunksStoresDocumentAssociation(t *testing.T) {
 	for _, chunk := range chunks {
 		if chunk.DocumentID != document.ID {
 			t.Errorf("Expected chunk to be associated with document ID %s, got %s", document.ID, chunk.DocumentID)
+		}
+
+		if len(chunk.Embedding) == 0 {
+			t.Errorf("Expected chunk embedding to be stored")
 		}
 	}
 }
@@ -26,10 +34,15 @@ func TestListChunksReturnsStoredChunks(t *testing.T) {
 		"text/plain",
 		"some content",
 	)
+	embeddings := [][]float64{
+		{1.0},
+		{2.0},
+	}
 
 	store.CreateChunks(
 		document.ID,
 		[]string{"chunk1", "chunk2"},
+		embeddings,
 	)
 
 	chunks := store.ListChunks(document.ID)

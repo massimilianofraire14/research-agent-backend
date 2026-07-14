@@ -54,17 +54,22 @@ func (store *Store) List() []Document {
 }
 
 // CreateChunks stores text chunks associated with a document.
-func (store *Store) CreateChunks(documentID string, contents []string) []Chunk {
+func (store *Store) CreateChunks(documentID string, contents []string, embeddings [][]float64) []Chunk {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 
+	if len(contents) != len(embeddings) {
+		return []Chunk{}
+	}
+
 	created := make([]Chunk, 0, len(contents))
 
-	for _, content := range contents {
+	for i, content := range contents {
 		chunk := Chunk{
 			ID:         strconv.Itoa(store.nextChunkID),
 			DocumentID: documentID,
 			Content:    content,
+			Embedding:  embeddings[i],
 		}
 
 		store.nextChunkID++

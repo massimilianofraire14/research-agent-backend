@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"research-agent-backend/embeddings"
 	"research-agent-backend/sources"
 )
 
@@ -28,7 +29,7 @@ func isTextFile(fileHeader *multipart.FileHeader) bool {
 	return contentType == "" || strings.HasPrefix(contentType, "text/")
 }
 
-func sourceHandler(store *sources.Store) http.HandlerFunc {
+func sourceHandler(store *sources.Store, embedder embeddings.Embedder) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -93,7 +94,14 @@ func sourceHandler(store *sources.Store) http.HandlerFunc {
 				defaultChunkOverlap,
 			)
 
-			store.CreateChunks(document.ID, chunks)
+			chunkEmbeddings, err := embedder.Embed(r.Context(), chunks)
+
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, "failed to generate embeddings for chunks")
+				return
+			}
+
+			store.CreateChunks(document.ID, chunks, chunkEmbeddings)
 
 			uploaded = append(uploaded, uploadedFile{
 				Name: fileHeader.Filename,
