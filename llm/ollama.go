@@ -49,7 +49,7 @@ func (client *OllamaClient) Stream(
 ) error {
 
 	if strings.TrimSpace(prompt) == "" {
-		return fmt.Errorf("pormpt must not be empty")
+		return fmt.Errorf("prompt must not be empty")
 	}
 
 	if onChunk == nil {
@@ -106,7 +106,7 @@ func (client *OllamaClient) Stream(
 		}
 
 		if chunk.Error != "" {
-			return fmt.Errorf("Ollama stream return an error: %s", chunk.Error)
+			return fmt.Errorf("Ollama stream returned an error: %s", chunk.Error)
 		}
 
 		if chunk.Response != "" {

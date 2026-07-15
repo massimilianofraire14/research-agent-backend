@@ -11,7 +11,7 @@ func TestCosineSimilarityIdenticalVectors(t *testing.T) {
 	a := []float64{1, 2, 3}
 	b := []float64{1, 2, 3}
 
-	similarity := CosineSimiliarity(a, b)
+	similarity := CosineSimilarity(a, b)
 
 	if math.Abs(similarity-1.0) > 1e-9 {
 		t.Errorf("Expected similarity 1, got %f", similarity)
@@ -24,7 +24,7 @@ func TestCosineSimilarityOrthogonalVectors(t *testing.T) {
 	a := []float64{1, 0}
 	b := []float64{0, 1}
 
-	similarity := CosineSimiliarity(a, b)
+	similarity := CosineSimilarity(a, b)
 
 	if math.Abs(similarity) > 1e-9 {
 		t.Errorf("Expected similarity 0, got %f", similarity)

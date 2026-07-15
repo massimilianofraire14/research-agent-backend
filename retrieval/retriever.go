@@ -13,9 +13,9 @@ type Result struct {
 	Score float64
 }
 
-// CosineSimiliarity measures the directional similarity between two vectors.
+// CosineSimilarity measures the directional similarity between two vectors.
 
-func CosineSimiliarity(a, b []float64) float64 {
+func CosineSimilarity(a, b []float64) float64 {
 
 	if len(a) == 0 || len(b) == 0 {
 		return 0
@@ -57,7 +57,7 @@ func Retrieve(queryEmbedding []float64, chunks []sources.Chunk, topK int) []Resu
 			continue
 		}
 
-		score := CosineSimiliarity(queryEmbedding, chunk.Embedding)
+		score := CosineSimilarity(queryEmbedding, chunk.Embedding)
 		results = append(results, Result{Chunk: chunk, Score: score})
 
 	}

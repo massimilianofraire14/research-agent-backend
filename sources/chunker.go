@@ -2,7 +2,7 @@ package sources
 
 import "strings"
 
-// ChunkText slits text into overlappling word-based chunks.
+// ChunkText splits text into overlappling word-based chunks.
 
 func ChunkText(text string, chunkSize, overlap int) []string {
 
