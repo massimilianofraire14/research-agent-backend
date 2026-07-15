@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"os"
 
+	"research-agent-backend/agent"
 	"research-agent-backend/embeddings"
+	"research-agent-backend/llm"
 	"research-agent-backend/rest"
 	"research-agent-backend/sources"
 	"research-agent-backend/websearch"
@@ -25,7 +27,11 @@ func main() {
 
 	searcher := websearch.NewTavilySearcher(tavilyAPIKey)
 
-	router := rest.NewRouter(store, embedder, searcher)
+	llmClient := llm.NewOllamaClient("http://localhost:11434", "qwen3:4b")
+
+	researchAgent := agent.New(store, embedder, searcher, llmClient)
+
+	router := rest.NewRouter(store, embedder, researchAgent)
 
 	log.Println("Backend listening on http://localhost:8787")
 
