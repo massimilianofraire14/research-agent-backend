@@ -17,7 +17,13 @@ func main() {
 
 	store := sources.NewStore()
 
-	embedder := embeddings.NewOllamaEmbedder("http://localhost:11434", "embeddinggemma")
+	ollamaBaseURL := os.Getenv("OLLAMA_BASE_URL")
+
+	if ollamaBaseURL == "" {
+		ollamaBaseURL = "http://localhost:11434"
+	}
+
+	embedder := embeddings.NewOllamaEmbedder(ollamaBaseURL, "embeddinggemma")
 
 	tavilyAPIKey := os.Getenv("TAVILY_API_KEY")
 
@@ -27,7 +33,7 @@ func main() {
 
 	searcher := websearch.NewTavilySearcher(tavilyAPIKey)
 
-	llmClient := llm.NewOllamaClient("http://localhost:11434", "qwen3:4b")
+	llmClient := llm.NewOllamaClient(ollamaBaseURL, "qwen3:4b")
 
 	researchAgent := agent.New(store, embedder, searcher, llmClient)
 
