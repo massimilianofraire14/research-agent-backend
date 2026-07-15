@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"log"
 	"research-agent-backend/embeddings"
 	"research-agent-backend/llm"
 	"research-agent-backend/retrieval"
@@ -76,15 +77,15 @@ func (agent *Agent) Research(ctx context.Context, request string, onChunk func(s
 	wg.Wait()
 
 	if localErr != nil {
-		return fmt.Errorf("local retrieval failed: %w", localErr)
+		log.Printf("local retrieval failed: %v", localErr)
 	}
 
 	if webErr != nil {
-		return fmt.Errorf("web search failed: %w", webErr)
+		log.Printf("web search failed: %v", webErr)
 	}
 
 	if localErr != nil && webErr != nil {
-		return fmt.Errorf("both local retrieval and web search failed: local error: %v, web error: %v", localErr, webErr)
+		return fmt.Errorf("all research source retrieval methods failed: local: %v; web: %v", localErr, webErr)
 	}
 
 	prompt := buildResearchPrompt(request, localResults, webResults)
