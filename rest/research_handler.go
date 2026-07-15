@@ -47,11 +47,14 @@ func researchHandler(researchAgent *agent.Agent) http.HandlerFunc {
 
 		w.Header().Set("Cache-Control", "no-cache")
 
+		streamStarted := false
+
 		err := researchAgent.Research(r.Context(), request.Request, func(chunk string) error {
 			if _, err := fmt.Fprint(w, chunk); err != nil {
 				return err
 			}
 
+			streamStarted = true
 			flusher.Flush()
 			return nil
 		},
@@ -59,6 +62,10 @@ func researchHandler(researchAgent *agent.Agent) http.HandlerFunc {
 
 		if err != nil {
 			log.Printf("research request failed: %v", err)
+
+			if !streamStarted {
+				writeJSONError(w, http.StatusBadGateway, "failed to generate research report")
+			}
 			return
 		}
 	}

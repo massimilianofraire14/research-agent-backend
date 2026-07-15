@@ -1,6 +1,7 @@
 package rest
 
 import (
+	"errors"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -10,7 +11,9 @@ import (
 	"research-agent-backend/sources"
 )
 
-const maxUploadMemory = 10 << 20 // 10 MB
+const maxUploadMemory = 10 << 20 // 10 MiB
+const maxUploadSize = 20 << 20   // 20 MiB
+
 const defaultChunkSize = 200
 const defaultChunkOverlap = 40
 
@@ -36,8 +39,25 @@ func sourceHandler(store *sources.Store, embedder embeddings.Embedder) http.Hand
 			return
 		}
 
+		r.Body = http.MaxBytesReader(w, r.Body, maxUploadSize)
+
 		if err := r.ParseMultipartForm(maxUploadMemory); err != nil {
-			writeJSONError(w, http.StatusBadRequest, "failed to parse multipart form")
+			var maxBytesError *http.MaxBytesError
+
+			if errors.As(err, &maxBytesError) {
+				writeJSONError(
+					w,
+					http.StatusRequestEntityTooLarge,
+					"upload exceeds maximum allowed size",
+				)
+				return
+			}
+
+			writeJSONError(
+				w,
+				http.StatusBadRequest,
+				"failed to parse multipart form",
+			)
 			return
 		}
 
@@ -77,19 +97,15 @@ func sourceHandler(store *sources.Store, embedder embeddings.Embedder) http.Hand
 
 			contentType := fileHeader.Header.Get("Content-Type")
 
-			if strings.TrimSpace(string(content)) == "" {
+			documentContent := string(content)
+
+			if strings.TrimSpace(documentContent) == "" {
 				writeJSONError(w, http.StatusBadRequest, "uploaded file is empty")
 				return
 			}
 
-			document := store.Create(
-				fileHeader.Filename,
-				contentType,
-				string(content),
-			)
-
 			chunks := sources.ChunkText(
-				document.Content,
+				documentContent,
 				defaultChunkSize,
 				defaultChunkOverlap,
 			)
@@ -100,6 +116,12 @@ func sourceHandler(store *sources.Store, embedder embeddings.Embedder) http.Hand
 				writeJSONError(w, http.StatusInternalServerError, "failed to generate embeddings for chunks")
 				return
 			}
+
+			document := store.Create(
+				fileHeader.Filename,
+				contentType,
+				documentContent,
+			)
 
 			store.CreateChunks(document.ID, document.Name, chunks, chunkEmbeddings)
 

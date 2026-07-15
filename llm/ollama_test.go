@@ -36,3 +36,25 @@ func TestOllamaClientStreamsGeneratedChunks(t *testing.T) {
 		t.Fatalf("Expected 1 callback call, got  %d", callbackCalls)
 	}
 }
+
+func TestOllamaClientRespectsContextCancellation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+	}))
+
+	defer server.Close()
+
+	client := NewOllamaClient(server.URL, "test-model")
+
+	ctx, cancel := context.WithCancel(context.Background())
+
+	cancel()
+
+	err := client.Stream(ctx, "test prompt", func(chunk string) error {
+		return nil
+	})
+
+	if err == nil {
+		t.Fatal("Expected context cancellation error, got nil")
+	}
+}
