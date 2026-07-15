@@ -1,0 +1,16 @@
+# Go
+bin/
+*.exe
+*.test
+*.out
+.gocache/
+coverage.out
+
+# Environment
+.env
+.env.local
+
+# IDE
+.DS_Store
+.vscode/
+.idea/
